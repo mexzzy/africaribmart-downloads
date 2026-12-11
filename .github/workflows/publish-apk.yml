@@ -2,11 +2,6 @@ name: Publish verified Android tester APK
 
 on:
   workflow_dispatch:
-    inputs:
-      artifact_url:
-        description: Temporary download URL for the verified private Actions artifact
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -22,12 +17,13 @@ jobs:
     steps:
       - name: Download and verify original build artifact
         shell: bash
+        env:
+          DOWNLOAD_ARTIFACT_URL: ${{ secrets.TEMP_VERIFIED_ARTIFACT_URL }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import hashlib, json, os, pathlib, sys, urllib.parse, urllib.request, zipfile
-          event = json.loads(pathlib.Path(os.environ['GITHUB_EVENT_PATH']).read_text())
-          url = event['inputs']['artifact_url']
+          url = os.environ['DOWNLOAD_ARTIFACT_URL']
           if any(c in url for c in '\r\n'):
               raise SystemExit('Invalid artifact download URL')
           print('::add-mask::' + url, flush=True)
